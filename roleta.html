@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Roleta de Decisão</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+    nav {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    nav a:hover {
+      color: #e5e7eb;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.1);
+    }
+    nav a.active {
+      color: #6366f1;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.18);
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      color: #f9fafb;
+    }
+    .subtitle {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    label {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.95rem;
+    }
+    input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79,70,229,0.4);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row .field {
+      flex: 1;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: filter 0.2s, transform 0.1s;
+    }
+    button:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    button.btn-secondary {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #374151;
+    }
+    button.btn-secondary:hover:not(:disabled) {
+      background: rgba(55, 65, 81, 0.5);
+      color: #e5e7eb;
+    }
+    .wheel-container {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 24px auto;
+    }
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 0 0 4px #1f2937, 0 0 30px rgba(0,0,0,0.5);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+    .wheel.spinning {
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 20px solid #ef4444;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      z-index: 10;
+    }
+    .result-card {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      text-align: center;
+    }
+    .result-label {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .result-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #22c55e;
+    }
+    .opcoes-list {
+      margin-top: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .opcao-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid #1f2937;
+    }
+    .opcao-item span {
+      font-size: 0.9rem;
+    }
+    .opcao-item button {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      background: transparent;
+      color: #f97373;
+      border: 1px solid #374151;
+    }
+    .opcao-item button:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+    }
+    .error {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #f97373;
+    }
+    .btn-spin {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px 18px;
+      }
+      .wheel-container {
+        width: 240px;
+        height: 240px;
+      }
+    }
+    .ad-container {
+      margin-top: 24px;
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="financeiro.html">Financeiro</a>
+    <a href="index.html">Juros</a>
+    <a href="imposto.html" class="active">Imposto</a>
+    <a href="investimentos.html">Investimentos</a>
+    <a href="cpf.html">CPF</a>
+  </nav>
+
+  <div class="card">
+    <h1>Roleta de Decisão</h1>
+    <div class="subtitle">Adicione opções e gire a roleta para sortear uma decisão.</div>
+
+    <div class="field">
+      <label for="novaOpcao">Nova opção</label>
+      <div class="row">
+        <input type="text" id="novaOpcao" placeholder="Ex: Pizza, Sushi, Hambúrguer..." maxlength="50" />
+        <button type="button" id="btnAdicionar">Adicionar</button>
+      </div>
+      <div class="error" id="erro"></div>
+    </div>
+
+    <div class="wheel-container">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheel" class="wheel" width="280" height="280"></canvas>
+    </div>
+
+    <button type="button" id="btnGirar" class="btn-spin" disabled>Girar roleta</button>
+
+    <div class="field" style="margin-top: 20px;">
+      <label>Opções</label>
+      <div class="opcoes-list" id="opcoesList"></div>
+    </div>
+
+    <div id="resultado" class="result-card" style="display:none;">
+      <div class="result-label">Resultado</div>
+      <div class="result-value" id="resultadoValor"></div>
+    </div>
+  </div>
+
+  <div class="ad-container" id="ad-container"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const CORES = [
+      "#4f46e5", "#6366f1", "#8b5cf6", "#a855f7", "#d946ef",
+      "#ec4899", "#f43f5e", "#f97316", "#eab308", "#22c55e",
+      "#14b8a6", "#06b6d4", "#0ea5e9", "#3b82f6"
+    ];
+
+    let opcoes = [];
+    let rotacaoAtual = 0;
+    let girando = false;
+
+    const novaOpcaoInput = document.getElementById("novaOpcao");
+    const btnAdicionar = document.getElementById("btnAdicionar");
+    const opcoesList = document.getElementById("opcoesList");
+    const wheel = document.getElementById("wheel");
+    const btnGirar = document.getElementById("btnGirar");
+    const resultadoCard = document.getElementById("resultado");
+    const resultadoValor = document.getElementById("resultadoValor");
+    const erro = document.getElementById("erro");
+
+    function desenharRoleta() {
+      const ctx = wheel.getContext("2d");
+      const w = wheel.width;
+      const h = wheel.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const raio = Math.min(w, h) / 2 - 4;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (opcoes.length === 0) {
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "14px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Adicione opções", cx, cy);
+        return;
+      }
+
+      const anguloPorOpcao = (2 * Math.PI) / opcoes.length;
+
+      opcoes.forEach((opcao, i) => {
+        const startAngle = i * anguloPorOpcao - Math.PI / 2;
+        const endAngle = (i + 1) * anguloPorOpcao - Math.PI / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, raio, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = CORES[i % CORES.length];
+        ctx.fill();
+        ctx.strokeStyle = "#1f2937";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const midAngle = (startAngle + endAngle) / 2;
+        const textRadius = raio * 0.65;
+        const tx = cx + Math.cos(midAngle) * textRadius;
+        const ty = cy + Math.sin(midAngle) * textRadius;
+
+        ctx.save();
+        ctx.translate(tx, ty);
+        const rot = midAngle + Math.PI / 2;
+        const deg = (rot * 180 / Math.PI);
+        if (deg > 90 && deg < 270) ctx.rotate(midAngle + Math.PI);
+        else ctx.rotate(midAngle);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px system-ui";
+        const texto = opcao.texto.length > 12 ? opcao.texto.slice(0, 10) + "…" : opcao.texto;
+        ctx.fillText(texto, 0, 0);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#1f2937";
+      ctx.fill();
+      ctx.strokeStyle = "#4f46e5";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function atualizarLista() {
+      opcoesList.innerHTML = "";
+      opcoes.forEach((opcao, i) => {
+        const div = document.createElement("div");
+        div.className = "opcao-item";
+        div.innerHTML = `<span>${opcao.texto}</span><button type="button" data-index="${i}">Remover</button>`;
+        div.querySelector("button").addEventListener("click", () => {
+          opcoes.splice(i, 1);
+          atualizarLista();
+          desenharRoleta();
+          btnGirar.disabled = opcoes.length < 2;
+        });
+        opcoesList.appendChild(div);
+      });
+      btnGirar.disabled = opcoes.length < 2;
+    }
+
+    btnAdicionar.addEventListener("click", () => {
+      erro.textContent = "";
+      const texto = novaOpcaoInput.value.trim();
+      if (!texto) {
+        erro.textContent = "Digite uma opção.";
+        return;
+      }
+      if (opcoes.length >= 20) {
+        erro.textContent = "Máximo de 20 opções.";
+        return;
+      }
+      opcoes.push({ texto });
+      novaOpcaoInput.value = "";
+      opcoesList.scrollTop = opcoesList.scrollHeight;
+      atualizarLista();
+      desenharRoleta();
+    });
+
+    novaOpcaoInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        btnAdicionar.click();
+      }
+    });
+
+    btnGirar.addEventListener("click", () => {
+      if (girando || opcoes.length < 2) return;
+      girando = true;
+      btnGirar.disabled = true;
+      resultadoCard.style.display = "none";
+
+      const anguloPorOpcao = 360 / opcoes.length;
+      const voltas = 5 + Math.random() * 3;
+      const anguloAleatorio = Math.random() * 360;
+      const rotacaoFinal = rotacaoAtual + (voltas * 360) + anguloAleatorio;
+
+      wheel.style.transform = `rotate(${rotacaoFinal}deg)`;
+      rotacaoAtual = rotacaoFinal % 360;
+
+      const anguloTotal = rotacaoFinal % 360;
+      const anguloNoPonteiro = (270 - anguloTotal + 360) % 360;
+      const offsetDoSegmento0 = (anguloNoPonteiro - 270 + 360) % 360;
+      const indiceSorteado = Math.min(
+        Math.floor(offsetDoSegmento0 / anguloPorOpcao),
+        opcoes.length - 1
+      );
+
+      setTimeout(() => {
+        resultadoValor.textContent = opcoes[indiceSorteado].texto;
+        resultadoCard.style.display = "block";
+        girando = false;
+        btnGirar.disabled = opcoes.length < 2;
+      }, 4100);
+    });
+
+    atualizarLista();
+    desenharRoleta();
+    (function(){var c=window.ADSENSE_CONFIG;if(!c||!c.client||c.client.indexOf("PLACEHOLDER")>=0)return;var s=document.createElement("script");s.async=true;s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+c.client;s.crossOrigin="anonymous";document.head.appendChild(s);var cn=document.getElementById("ad-container");if(!cn)return;var i=document.createElement("ins");i.className="adsbygoogle";i.style.display="block";i.setAttribute("data-ad-client",c.client);i.setAttribute("data-ad-slot",c.slot);i.setAttribute("data-ad-format","auto");i.setAttribute("data-full-width-responsive","true");cn.appendChild(i);(adsbygoogle=window.adsbygoogle||[]).push({});})();
+  </script>
+</body>
+</html>

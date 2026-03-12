@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de Investimentos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+    nav {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    nav a:hover {
+      color: #e5e7eb;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.1);
+    }
+    nav a.active {
+      color: #6366f1;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.18);
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      color: #f9fafb;
+    }
+    .subtitle {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    label {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79,70,229,0.4);
+      background: #020617;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row .field {
+      flex: 1;
+    }
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.2s;
+      box-shadow: 0 10px 25px rgba(79,70,229,0.4);
+    }
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(79,70,229,0.5);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(79,70,229,0.4);
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn-group button {
+      flex: 1;
+      margin-top: 0;
+    }
+    button.btn-secondary {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #374151;
+      box-shadow: none;
+    }
+    button.btn-secondary:hover {
+      background: rgba(55, 65, 81, 0.5);
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+    .result-card {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid #1f2937;
+    }
+    .result-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    .result-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .result-main strong {
+      font-size: 1.2rem;
+      color: #22c55e;
+    }
+    .result-secondary {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+    .result-secondary > div {
+      min-width: 0;
+    }
+    .error {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #f97373;
+    }
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px 18px;
+      }
+      .result-secondary {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ad-container {
+      margin-top: 24px;
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="financeiro.html">Financeiro</a>
+    <a href="index.html">Juros</a>
+    <a href="imposto.html" class="active">Imposto</a>
+    <a href="investimentos.html">Investimentos</a>
+    <a href="cpf.html">CPF</a>
+  </nav>
+
+  <div class="card">
+    <h1>Simulador de Investimentos</h1>
+    <div class="subtitle">Simule o crescimento do seu patrimônio com aportes mensais e juros compostos.</div>
+
+    <form id="form-investimentos">
+      <div class="field">
+        <label for="valorInicial">Valor inicial (R$)</label>
+        <input type="number" id="valorInicial" step="0.01" min="0" value="0" placeholder="Ex: 1000" />
+      </div>
+
+      <div class="field">
+        <label for="aporteMensal">Aporte mensal (R$)</label>
+        <input type="number" id="aporteMensal" step="0.01" min="0" value="500" placeholder="Ex: 500" required />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="taxa">Taxa de juros (% ao mês)</label>
+          <input type="number" id="taxa" step="0.01" min="0" placeholder="Ex: 0,5" required />
+        </div>
+        <div class="field">
+          <label for="prazo">Prazo</label>
+          <input type="number" id="prazo" min="1" step="1" placeholder="Ex: 12" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="unidade">Unidade do prazo</label>
+        <select id="unidade">
+          <option value="meses">Meses</option>
+          <option value="anos">Anos</option>
+        </select>
+      </div>
+
+      <button type="submit">Simular</button>
+      <div class="btn-group">
+        <button type="button" id="btnLimpar">Limpar</button>
+        <button type="button" id="btnImprimir" class="btn-secondary">Imprimir (PDF)</button>
+      </div>
+      <div class="error" id="erro"></div>
+    </form>
+
+    <div id="resultado" class="result-card" style="display:none;">
+      <div class="result-title">Resultado</div>
+      <div class="result-main">
+        <div>Valor final: <strong id="valorFinal"></strong></div>
+        <div>Total investido: <span id="totalInvestido"></span></div>
+        <div>Juros ganhos: <strong id="jurosGanhos"></strong></div>
+      </div>
+      <div class="result-secondary">
+        <div>Valor inicial: <span id="valorInicialLabel"></span></div>
+        <div>Aportes totais: <span id="aportesTotais"></span></div>
+        <div>Taxa: <span id="taxaLabel"></span></div>
+        <div>Período: <span id="periodoLabel"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-container" id="ad-container"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const form = document.getElementById("form-investimentos");
+    const erro = document.getElementById("erro");
+    const resultadoCard = document.getElementById("resultado");
+    const valorFinalEl = document.getElementById("valorFinal");
+    const totalInvestidoEl = document.getElementById("totalInvestido");
+    const jurosGanhosEl = document.getElementById("jurosGanhos");
+    const valorInicialLabelEl = document.getElementById("valorInicialLabel");
+    const aportesTotaisEl = document.getElementById("aportesTotais");
+    const taxaLabelEl = document.getElementById("taxaLabel");
+    const periodoLabelEl = document.getElementById("periodoLabel");
+
+    function formatarReal(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      erro.textContent = "";
+
+      const valorInicial = parseFloat((document.getElementById("valorInicial").value || "0").replace(",", "."));
+      const aporteMensal = parseFloat((document.getElementById("aporteMensal").value || "0").replace(",", "."));
+      const taxaPerc = parseFloat((document.getElementById("taxa").value || "0").replace(",", "."));
+      let prazo = parseInt(document.getElementById("prazo").value || "0", 10);
+      const unidade = document.getElementById("unidade").value;
+
+      if (unidade === "anos") prazo = prazo * 12;
+
+      if (isNaN(valorInicial) || valorInicial < 0 || isNaN(aporteMensal) || aporteMensal < 0 ||
+          isNaN(taxaPerc) || taxaPerc < 0 || isNaN(prazo) || prazo < 1) {
+        erro.textContent = "Preencha os campos com valores válidos.";
+        resultadoCard.style.display = "none";
+        return;
+      }
+
+      const i = taxaPerc / 100;
+      let valorFinal;
+
+      if (i === 0) {
+        valorFinal = valorInicial + aporteMensal * prazo;
+      } else {
+        const fator = Math.pow(1 + i, prazo);
+        valorFinal = valorInicial * fator + aporteMensal * ((fator - 1) / i);
+      }
+
+      const totalInvestido = valorInicial + aporteMensal * prazo;
+      const jurosGanhos = valorFinal - totalInvestido;
+
+      valorFinalEl.textContent = formatarReal(valorFinal);
+      totalInvestidoEl.textContent = formatarReal(totalInvestido);
+      jurosGanhosEl.textContent = formatarReal(jurosGanhos);
+      valorInicialLabelEl.textContent = formatarReal(valorInicial);
+      aportesTotaisEl.textContent = formatarReal(aporteMensal * prazo);
+      taxaLabelEl.textContent = taxaPerc.toString().replace(".", ",") + "% ao mês";
+      periodoLabelEl.textContent = prazo + " " + (unidade === "anos" ? "meses (" + (prazo/12) + " anos)" : "meses");
+
+      resultadoCard.style.display = "block";
+    });
+
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("valorInicial").value = "0";
+      document.getElementById("aporteMensal").value = "500";
+      document.getElementById("taxa").value = "";
+      document.getElementById("prazo").value = "";
+      erro.textContent = "";
+      valorFinalEl.textContent = "";
+      totalInvestidoEl.textContent = "";
+      jurosGanhosEl.textContent = "";
+      valorInicialLabelEl.textContent = "";
+      aportesTotaisEl.textContent = "";
+      taxaLabelEl.textContent = "";
+      periodoLabelEl.textContent = "";
+      resultadoCard.style.display = "none";
+    });
+
+    document.getElementById("btnImprimir").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const valorInicialVal = document.getElementById("valorInicial").value;
+      const aporteVal = document.getElementById("aporteMensal").value;
+      const taxaVal = document.getElementById("taxa").value;
+      const prazoVal = document.getElementById("prazo").value;
+      const unidadeVal = document.getElementById("unidade").value;
+
+      doc.setFontSize(18);
+      doc.text("Simulador de Investimentos - Resultado", 20, 20);
+      doc.setFontSize(11);
+      doc.text("Valor inicial: R$ " + (valorInicialVal || "0"), 20, 30);
+      doc.text("Aporte mensal: R$ " + (aporteVal || "-"), 20, 38);
+      doc.text("Taxa: " + (taxaVal || "-") + "% ao mes", 20, 46);
+      doc.text("Prazo: " + (prazoVal || "-") + " " + unidadeVal, 20, 54);
+      if (resultadoCard.style.display !== "none" && valorFinalEl.textContent) {
+        doc.setFontSize(12);
+        doc.text("Valor final: " + valorFinalEl.textContent, 20, 66);
+        doc.text("Total investido: " + totalInvestidoEl.textContent, 20, 74);
+        doc.text("Juros ganhos: " + jurosGanhosEl.textContent, 20, 82);
+      } else {
+        doc.setFontSize(10);
+        doc.text("Simule para ver o resultado no PDF.", 20, 66);
+      }
+      doc.setFontSize(8);
+      doc.text("Simulacao com juros compostos. Apenas referencia.", 20, doc.internal.pageSize.height - 14);
+      doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), 20, doc.internal.pageSize.height - 10);
+      doc.save("simulador-investimentos.pdf");
+    });
+    (function(){var c=window.ADSENSE_CONFIG;if(!c||!c.client||c.client.indexOf("PLACEHOLDER")>=0)return;var s=document.createElement("script");s.async=true;s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+c.client;s.crossOrigin="anonymous";document.head.appendChild(s);var cn=document.getElementById("ad-container");if(!cn)return;var i=document.createElement("ins");i.className="adsbygoogle";i.style.display="block";i.setAttribute("data-ad-client",c.client);i.setAttribute("data-ad-slot",c.slot);i.setAttribute("data-ad-format","auto");i.setAttribute("data-full-width-responsive","true");cn.appendChild(i);(adsbygoogle=window.adsbygoogle||[]).push({});})();
+  </script>
+</body>
+</html>

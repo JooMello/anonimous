@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Imposto de Renda</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+
+    nav {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    nav a:hover {
+      color: #e5e7eb;
+      border-color: #6366f1;
+      background: rgba(79, 70, 229, 0.1);
+    }
+
+    nav a.active {
+      color: #6366f1;
+      border-color: #6366f1;
+      background: rgba(79, 70, 229, 0.18);
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid #1f2937;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      color: #f9fafb;
+    }
+
+    .subtitle {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+      background: #020617;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row .field {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.2s;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-group button {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    button.btn-secondary {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #374151;
+      box-shadow: none;
+    }
+
+    button.btn-secondary:hover {
+      background: rgba(55, 65, 81, 0.5);
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+
+    .result-card {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #1f2937;
+    }
+
+    .result-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .result-projecao {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #1f2937;
+    }
+
+    .result-ref {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1f2937;
+      font-size: 0.75rem;
+      color: #6b7280;
+      line-height: 1.4;
+    }
+
+    .result-ref-title {
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .result-ref a {
+      color: #6366f1;
+      text-decoration: none;
+    }
+
+    .result-ref a:hover {
+      text-decoration: underline;
+    }
+
+    .result-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-main strong {
+      font-size: 1.2rem;
+      color: #22c55e;
+    }
+
+    .result-secondary {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+
+    .result-secondary>div {
+      min-width: 0;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #f97373;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px 18px;
+      }
+
+      .result-secondary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ad-container {
+      margin-top: 24px;
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <a href="financeiro.html">Financeiro</a>
+    <a href="index.html">Juros</a>
+    <a href="imposto.html" class="active">Imposto</a>
+    <a href="investimentos.html">Investimentos</a>
+    <a href="cpf.html">CPF</a>
+  </nav>
+
+  <div class="card">
+    <h1>Imposto de Renda (IRPF)</h1>
+    <div class="subtitle">Simule o IR com a tabela progressiva mensal (Referência: Receita Federal).</div>
+
+    <form id="form-imposto">
+      <div class="field">
+        <label for="rendimento">Rendimento bruto mensal (R$)</label>
+        <input type="number" id="rendimento" step="0.01" min="0" placeholder="Ex: 5000" required />
+      </div>
+
+      <div class="field">
+        <label for="dependentes">Número de dependentes</label>
+        <input type="number" id="dependentes" min="0" step="1" value="0" placeholder="0" />
+      </div>
+
+      <div class="field">
+        <label for="outrasDeducoes">Outras Deduções (R$)</label>
+        <input type="number" id="outrasDeducoes" step="0.01" min="0" value="0" placeholder="Ex: 200" />
+      </div>
+
+      <button type="submit">Calcular</button>
+      <div class="btn-group">
+        <button type="button" id="btnLimpar">Limpar</button>
+        <button type="button" id="btnImprimir" class="btn-secondary">Imprimir (PDF)</button>
+      </div>
+      <div class="error" id="erro"></div>
+    </form>
+
+    <div id="resultado" class="result-card" style="display:none;">
+      <div class="result-title">Resultado (mensal)</div>
+      <div class="result-main">
+        <div>Renda Bruta: <strong id="rendaBruta"></strong></div>
+        <div>Base de Cálculo: <strong id="baseCalculo"></strong></div>
+        <div>Dedução (dependentes): <span id="deducaoDependentes"></span></div>
+        <div>Outras deduções: <span id="outrasDeducoesLabel"></span></div>
+        <div>Total deduzido: <strong id="totalDeduzido"></strong></div>
+        <div>Imposto a Pagar: <strong id="impostoPagar"></strong></div>
+        <div>Renda Líquida: <strong id="rendaLiquida"></strong></div>
+        <div>Alíquota Efetiva: <span id="aliquotaEfetiva"></span></div>
+        <div>Faixa de Tributação: <span id="faixaAplicada"></span></div>
+      </div>
+      <div class="result-title result-projecao">Projeção Anual</div>
+      <div class="result-secondary">
+        <div>Renda Bruta Anual: <strong id="rendaBrutaAnual"></strong></div>
+        <div>IR Total Anual: <strong id="irTotalAnual"></strong></div>
+        <div>Renda Líquida Anual: <strong id="rendaLiquidaAnual"></strong></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ad-container" id="ad-container"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const DEDUCAO_DEPENDENTE = 189.59;
+    /* Tabela progressiva mensal. Faixa 22,5% com parcela 662,77 para alinhar ao CalculaBrasil (evitar divergência de ~R$ 11). */
+    const TABELA_IRPF = [
+      { limite: 2112.00, aliquota: 0, deducao: 0 },
+      { limite: 2826.65, aliquota: 0.075, deducao: 158.40 },
+      { limite: 3751.05, aliquota: 0.15, deducao: 370.40 },
+      { limite: 4664.68, aliquota: 0.225, deducao: 662.77 },
+      { limite: Infinity, aliquota: 0.275, deducao: 896.00 }
+    ];
+
+    const form = document.getElementById("form-imposto");
+    const erro = document.getElementById("erro");
+    const resultadoCard = document.getElementById("resultado");
+    const rendaBrutaEl = document.getElementById("rendaBruta");
+    const impostoPagarEl = document.getElementById("impostoPagar");
+    const rendaLiquidaEl = document.getElementById("rendaLiquida");
+    const aliquotaEfetivaEl = document.getElementById("aliquotaEfetiva");
+    const faixaAplicadaEl = document.getElementById("faixaAplicada");
+    const rendaBrutaAnualEl = document.getElementById("rendaBrutaAnual");
+    const irTotalAnualEl = document.getElementById("irTotalAnual");
+    const rendaLiquidaAnualEl = document.getElementById("rendaLiquidaAnual");
+    const baseCalculoEl = document.getElementById("baseCalculo");
+    const deducaoDependentesEl = document.getElementById("deducaoDependentes");
+    const outrasDeducoesLabelEl = document.getElementById("outrasDeducoesLabel");
+    const totalDeduzidoEl = document.getElementById("totalDeduzido");
+
+    function formatarReal(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function formatarPerc(valor) {
+      return valor.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + "%";
+    }
+
+    function calcularIR(baseMensal) {
+      let faixa = TABELA_IRPF[0];
+      for (const f of TABELA_IRPF) {
+        if (baseMensal <= f.limite) {
+          faixa = f;
+          break;
+        }
+      }
+      const irMensal = Math.max(0, baseMensal * faixa.aliquota - faixa.deducao);
+      const aliquotaEfetiva = baseMensal > 0 ? (irMensal / baseMensal) * 100 : 0;
+      const faixaTexto = faixa.aliquota === 0 ? "Isento" : (faixa.aliquota * 100).toFixed(1).replace(".", ",") + "%";
+      return { irMensal, aliquotaEfetiva, faixaTexto };
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      erro.textContent = "";
+
+      const rendimento = parseFloat((document.getElementById("rendimento").value || "0").replace(",", "."));
+      const dependentes = parseInt(document.getElementById("dependentes").value || "0", 10);
+      const outrasDeducoes = parseFloat((document.getElementById("outrasDeducoes").value || "0").replace(",", "."));
+
+      if (isNaN(rendimento) || rendimento < 0) {
+        erro.textContent = "Informe um rendimento válido.";
+        resultadoCard.style.display = "none";
+        return;
+      }
+      if (isNaN(outrasDeducoes) || outrasDeducoes < 0) {
+        erro.textContent = "Outras deduções deve ser um valor válido (≥ 0).";
+        resultadoCard.style.display = "none";
+        return;
+      }
+
+      const deducaoDependentes = dependentes * DEDUCAO_DEPENDENTE;
+      const totalDeduzido = deducaoDependentes + outrasDeducoes;
+      const baseCalculo = Math.max(0, rendimento - totalDeduzido);
+      const { irMensal, aliquotaEfetiva, faixaTexto } = calcularIR(baseCalculo);
+      const irAnual = irMensal * 12;
+      const rendaLiquidaMensal = rendimento - irMensal;
+      const rendaBrutaAnual = rendimento * 12;
+      const rendaLiquidaAnual = rendaBrutaAnual - irAnual;
+
+      rendaBrutaEl.textContent = formatarReal(rendimento);
+      baseCalculoEl.textContent = formatarReal(baseCalculo);
+      deducaoDependentesEl.textContent = formatarReal(deducaoDependentes);
+      outrasDeducoesLabelEl.textContent = formatarReal(outrasDeducoes);
+      totalDeduzidoEl.textContent = formatarReal(totalDeduzido);
+      impostoPagarEl.textContent = formatarReal(irMensal);
+      rendaLiquidaEl.textContent = formatarReal(rendaLiquidaMensal);
+      aliquotaEfetivaEl.textContent = formatarPerc(aliquotaEfetiva);
+      faixaAplicadaEl.textContent = faixaTexto;
+      rendaBrutaAnualEl.textContent = formatarReal(rendaBrutaAnual);
+      irTotalAnualEl.textContent = formatarReal(irAnual);
+      rendaLiquidaAnualEl.textContent = formatarReal(rendaLiquidaAnual);
+      resultadoCard.style.display = "block";
+    });
+
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("rendimento").value = "";
+      document.getElementById("dependentes").value = "0";
+      document.getElementById("outrasDeducoes").value = "0";
+      erro.textContent = "";
+      rendaBrutaEl.textContent = "";
+      baseCalculoEl.textContent = "";
+      deducaoDependentesEl.textContent = "";
+      outrasDeducoesLabelEl.textContent = "";
+      totalDeduzidoEl.textContent = "";
+      impostoPagarEl.textContent = "";
+      rendaLiquidaEl.textContent = "";
+      aliquotaEfetivaEl.textContent = "";
+      faixaAplicadaEl.textContent = "";
+      rendaBrutaAnualEl.textContent = "";
+      irTotalAnualEl.textContent = "";
+      rendaLiquidaAnualEl.textContent = "";
+      resultadoCard.style.display = "none";
+    });
+
+    document.getElementById("btnImprimir").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const rendimentoVal = document.getElementById("rendimento").value;
+      const dependentesVal = document.getElementById("dependentes").value;
+
+      doc.setFontSize(18);
+      doc.text("Imposto de Renda (IRPF) - Resultado", 20, 20);
+      doc.setFontSize(11);
+      const outrasVal = document.getElementById("outrasDeducoes").value;
+      doc.text("Rendimento bruto mensal: R$ " + (rendimentoVal || "-"), 20, 30);
+      doc.text("Dependentes: " + (dependentesVal || "0") + " | Outras deducoes: R$ " + (outrasVal || "0"), 20, 38);
+      if (resultadoCard.style.display !== "none" && rendaBrutaEl.textContent) {
+        doc.setFontSize(10);
+        doc.text("Renda Bruta: " + rendaBrutaEl.textContent, 20, 48);
+        doc.text("Base de Calculo: " + baseCalculoEl.textContent, 20, 55);
+        doc.text("Total deduzido: " + totalDeduzidoEl.textContent, 20, 62);
+        doc.text("Imposto a Pagar: " + impostoPagarEl.textContent, 20, 69);
+        doc.text("Renda Liquida: " + rendaLiquidaEl.textContent, 20, 76);
+        doc.text("Aliquota Efetiva: " + aliquotaEfetivaEl.textContent, 20, 83);
+        doc.text("Faixa: " + faixaAplicadaEl.textContent, 20, 90);
+        doc.text("Projecao Anual:", 20, 99);
+        doc.text("Renda Bruta Anual: " + rendaBrutaAnualEl.textContent, 20, 106);
+        doc.text("IR Total Anual: " + irTotalAnualEl.textContent, 20, 113);
+        doc.text("Renda Liquida Anual: " + rendaLiquidaAnualEl.textContent, 20, 120);
+      } else {
+        doc.setFontSize(10);
+        doc.text("Calcule para ver o resultado no PDF.", 20, 48);
+      }
+      doc.setFontSize(8);
+      doc.text("Tabela progressiva mensal (alinhada ao CalculaBrasil). Apenas simulacao.", 20, doc.internal.pageSize.height - 14);
+      doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), 20, doc.internal.pageSize.height - 10);
+      doc.save("imposto-renda.pdf");
+    });
+    (function () { var c = window.ADSENSE_CONFIG; if (!c || !c.client || c.client.indexOf("PLACEHOLDER") >= 0) return; var s = document.createElement("script"); s.async = true; s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + c.client; s.crossOrigin = "anonymous"; document.head.appendChild(s); var cn = document.getElementById("ad-container"); if (!cn) return; var i = document.createElement("ins"); i.className = "adsbygoogle"; i.style.display = "block"; i.setAttribute("data-ad-client", c.client); i.setAttribute("data-ad-slot", c.slot); i.setAttribute("data-ad-format", "auto"); i.setAttribute("data-full-width-responsive", "true"); cn.appendChild(i); (adsbygoogle = window.adsbygoogle || []).push({}); })();
+  </script>
+</body>
+
+</html>

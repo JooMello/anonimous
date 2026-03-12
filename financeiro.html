@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ferramentas Financeiras</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+    nav {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    nav a:hover {
+      color: #e5e7eb;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.1);
+    }
+    nav a.active {
+      color: #6366f1;
+      border-color: #6366f1;
+      background: rgba(79,70,229,0.18);
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      color: #f9fafb;
+    }
+    .subtitle {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .toggle {
+      flex: 1;
+      min-width: 150px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #d1d5db;
+      background: #020617;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .toggle.active {
+      background: rgba(79,70,229,0.18);
+      border-color: #6366f1;
+      color: #e5e7eb;
+    }
+    .tool {
+      display: none;
+    }
+    .tool.active {
+      display: block;
+    }
+    label {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79,70,229,0.4);
+      background: #020617;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row .field {
+      flex: 1;
+    }
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.2s;
+      box-shadow: 0 10px 25px rgba(79,70,229,0.4);
+    }
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(79,70,229,0.5);
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn-group button {
+      flex: 1;
+      margin-top: 0;
+    }
+    button.btn-secondary {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #374151;
+      box-shadow: none;
+    }
+    button.btn-secondary:hover {
+      background: rgba(55, 65, 81, 0.5);
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+    .result-card {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid #1f2937;
+    }
+    .result-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .result-grid strong {
+      color: #22c55e;
+    }
+    .error {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #f97373;
+      min-height: 18px;
+    }
+    .winner {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #22c55e;
+      font-weight: 600;
+    }
+    .ad-container {
+      margin-top: 24px;
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .card {
+        padding: 20px 18px;
+      }
+      .row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+    <nav>
+      <a href="financeiro.html">Financeiro</a>
+      <a href="index.html">Juros</a>
+      <a href="imposto.html" class="active">Imposto</a>
+      <a href="investimentos.html">Investimentos</a>
+      <a href="cpf.html">CPF</a>
+    </nav>
+
+  <div class="card">
+    <h1>Calculadoras e Ferramentas Financeiras</h1>
+    <div class="subtitle">Faça simulações de financiamento, aposentadoria e comparação de investimentos.</div>
+
+    <div class="toggle-group">
+      <div class="toggle active" data-tool="financiamento">Financiamento</div>
+      <div class="toggle" data-tool="aposentadoria">Aposentadoria</div>
+      <div class="toggle" data-tool="comparador">Comparador de investimentos</div>
+    </div>
+
+    <section id="tool-financiamento" class="tool active">
+      <form id="form-financiamento">
+        <div class="row">
+          <div class="field">
+            <label for="valorBem">Valor do bem (R$)</label>
+            <input type="number" id="valorBem" min="0" step="0.01" placeholder="Ex: 250000" required />
+          </div>
+          <div class="field">
+            <label for="entrada">Entrada (R$)</label>
+            <input type="number" id="entrada" min="0" step="0.01" placeholder="Ex: 50000" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="taxaMesFin">Taxa (% ao mes)</label>
+            <input type="number" id="taxaMesFin" min="0" step="0.01" placeholder="Ex: 1,2" required />
+          </div>
+          <div class="field">
+            <label for="prazoFin">Prazo (meses)</label>
+            <input type="number" id="prazoFin" min="1" step="1" placeholder="Ex: 360" required />
+          </div>
+        </div>
+        <button type="submit">Calcular financiamento</button>
+        <div class="btn-group">
+          <button type="button" id="btnImprimirFin" class="btn-secondary">Imprimir (PDF)</button>
+        </div>
+        <div id="erroFin" class="error"></div>
+      </form>
+      <div id="resultadoFin" class="result-card" style="display:none;">
+        <div class="result-title">Resultado</div>
+        <div class="result-grid">
+          <div>Valor financiado: <strong id="valorFinanciadoOut"></strong></div>
+          <div>Parcela estimada: <strong id="parcelaFinOut"></strong></div>
+          <div>Total pago: <strong id="totalPagoFinOut"></strong></div>
+          <div>Juros totais: <strong id="jurosFinOut"></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-aposentadoria" class="tool">
+      <form id="form-aposentadoria">
+        <div class="row">
+          <div class="field">
+            <label for="idadeAtual">Idade atual</label>
+            <input type="number" id="idadeAtual" min="0" step="1" placeholder="Ex: 30" required />
+          </div>
+          <div class="field">
+            <label for="idadeAposentar">Idade para aposentar</label>
+            <input type="number" id="idadeAposentar" min="1" step="1" placeholder="Ex: 60" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="patrimonioAtual">Patrimonio atual (R$)</label>
+            <input type="number" id="patrimonioAtual" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="aporteApos">Aporte mensal (R$)</label>
+            <input type="number" id="aporteApos" min="0" step="0.01" placeholder="Ex: 1000" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="taxaMesApos">Rentabilidade (% ao mes)</label>
+          <input type="number" id="taxaMesApos" min="0" step="0.01" placeholder="Ex: 0,8" required />
+        </div>
+        <button type="submit">Simular aposentadoria</button>
+        <div class="btn-group">
+          <button type="button" id="btnImprimirApos" class="btn-secondary">Imprimir (PDF)</button>
+        </div>
+        <div id="erroApos" class="error"></div>
+      </form>
+      <div id="resultadoApos" class="result-card" style="display:none;">
+        <div class="result-title">Resultado</div>
+        <div class="result-grid">
+          <div>Tempo de acumulacao: <strong id="tempoAposOut"></strong></div>
+          <div>Patrimonio estimado: <strong id="patrimonioAposOut"></strong></div>
+          <div>Total aportado: <strong id="totalAportadoOut"></strong></div>
+          <div>Renda mensal (regra 4%): <strong id="renda4Out"></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-comparador" class="tool">
+      <form id="form-comparador">
+        <div class="row">
+          <div class="field">
+            <label for="aporteInicialComp">Valor inicial (R$)</label>
+            <input type="number" id="aporteInicialComp" min="0" step="0.01" placeholder="Ex: 10000" required />
+          </div>
+          <div class="field">
+            <label for="prazoComp">Prazo (meses)</label>
+            <input type="number" id="prazoComp" min="1" step="1" placeholder="Ex: 24" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="cdiAnual">CDI estimado (% ao ano)</label>
+            <input type="number" id="cdiAnual" min="0" step="0.01" value="10.5" required />
+          </div>
+          <div class="field">
+            <label for="pctCdb">% do CDI (CDB)</label>
+            <input type="number" id="pctCdb" min="0" step="0.01" value="110" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="pctTesouro">% do CDI (Tesouro)</label>
+            <input type="number" id="pctTesouro" min="0" step="0.01" value="100" required />
+          </div>
+          <div class="field">
+            <label for="pctLci">% do CDI (LCI)</label>
+            <input type="number" id="pctLci" min="0" step="0.01" value="92" required />
+          </div>
+        </div>
+        <button type="submit">Comparar investimentos</button>
+        <div class="btn-group">
+          <button type="button" id="btnImprimirComp" class="btn-secondary">Imprimir (PDF)</button>
+        </div>
+        <div id="erroComp" class="error"></div>
+      </form>
+      <div id="resultadoComp" class="result-card" style="display:none;">
+        <div class="result-title">Resultado liquido</div>
+        <div class="result-grid">
+          <div>CDB: <strong id="cdbOut"></strong></div>
+          <div>Tesouro: <strong id="tesouroOut"></strong></div>
+          <div>LCI: <strong id="lciOut"></strong></div>
+          <div>Aliquota IR usada: <strong id="irOut"></strong></div>
+        </div>
+        <div id="winnerComp" class="winner"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ad-container" id="ad-container"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const toggles = document.querySelectorAll(".toggle");
+    const tools = document.querySelectorAll(".tool");
+
+    toggles.forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        const selected = toggle.getAttribute("data-tool");
+        toggles.forEach((t) => t.classList.remove("active"));
+        tools.forEach((tool) => tool.classList.remove("active"));
+        toggle.classList.add("active");
+        document.getElementById("tool-" + selected).classList.add("active");
+      });
+    });
+
+    function toNumber(value) {
+      return parseFloat(String(value || "").replace(",", "."));
+    }
+
+    function formatarReal(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function getAliquotaIR(prazoMeses) {
+      if (prazoMeses <= 6) return 22.5;
+      if (prazoMeses <= 12) return 20;
+      if (prazoMeses <= 24) return 17.5;
+      return 15;
+    }
+
+    document.getElementById("form-financiamento").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const erro = document.getElementById("erroFin");
+      erro.textContent = "";
+
+      const valorBem = toNumber(document.getElementById("valorBem").value);
+      const entrada = toNumber(document.getElementById("entrada").value);
+      const taxaMes = toNumber(document.getElementById("taxaMesFin").value);
+      const prazo = parseInt(document.getElementById("prazoFin").value || "0", 10);
+
+      if ([valorBem, entrada, taxaMes].some((v) => isNaN(v)) || isNaN(prazo) || valorBem <= 0 || entrada < 0 || taxaMes < 0 || prazo < 1 || entrada > valorBem) {
+        erro.textContent = "Preencha os campos com valores validos.";
+        document.getElementById("resultadoFin").style.display = "none";
+        return;
+      }
+
+      const financiado = valorBem - entrada;
+      const i = taxaMes / 100;
+      let parcela = 0;
+
+      if (i === 0) {
+        parcela = financiado / prazo;
+      } else {
+        const fator = Math.pow(1 + i, prazo);
+        parcela = financiado * (i * fator) / (fator - 1);
+      }
+
+      const totalPago = parcela * prazo;
+      const juros = totalPago - financiado;
+
+      document.getElementById("valorFinanciadoOut").textContent = formatarReal(financiado);
+      document.getElementById("parcelaFinOut").textContent = formatarReal(parcela);
+      document.getElementById("totalPagoFinOut").textContent = formatarReal(totalPago);
+      document.getElementById("jurosFinOut").textContent = formatarReal(juros);
+      document.getElementById("resultadoFin").style.display = "block";
+    });
+
+    document.getElementById("form-aposentadoria").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const erro = document.getElementById("erroApos");
+      erro.textContent = "";
+
+      const idadeAtual = parseInt(document.getElementById("idadeAtual").value || "0", 10);
+      const idadeAposentar = parseInt(document.getElementById("idadeAposentar").value || "0", 10);
+      const patrimonioAtual = toNumber(document.getElementById("patrimonioAtual").value);
+      const aporte = toNumber(document.getElementById("aporteApos").value);
+      const taxaMes = toNumber(document.getElementById("taxaMesApos").value);
+
+      if ([patrimonioAtual, aporte, taxaMes].some((v) => isNaN(v)) || isNaN(idadeAtual) || isNaN(idadeAposentar) || idadeAtual < 0 || idadeAposentar <= idadeAtual || patrimonioAtual < 0 || aporte < 0 || taxaMes < 0) {
+        erro.textContent = "Revise os dados informados para a simulacao.";
+        document.getElementById("resultadoApos").style.display = "none";
+        return;
+      }
+
+      const meses = (idadeAposentar - idadeAtual) * 12;
+      const i = taxaMes / 100;
+      let patrimonioFinal = patrimonioAtual;
+
+      if (i === 0) {
+        patrimonioFinal = patrimonioAtual + aporte * meses;
+      } else {
+        const fator = Math.pow(1 + i, meses);
+        patrimonioFinal = patrimonioAtual * fator + aporte * ((fator - 1) / i);
+      }
+
+      const totalAportado = aporte * meses + patrimonioAtual;
+      const renda4 = patrimonioFinal * 0.04 / 12;
+
+      document.getElementById("tempoAposOut").textContent = meses + " meses";
+      document.getElementById("patrimonioAposOut").textContent = formatarReal(patrimonioFinal);
+      document.getElementById("totalAportadoOut").textContent = formatarReal(totalAportado);
+      document.getElementById("renda4Out").textContent = formatarReal(renda4);
+      document.getElementById("resultadoApos").style.display = "block";
+    });
+
+    document.getElementById("form-comparador").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const erro = document.getElementById("erroComp");
+      erro.textContent = "";
+
+      const valorInicial = toNumber(document.getElementById("aporteInicialComp").value);
+      const prazo = parseInt(document.getElementById("prazoComp").value || "0", 10);
+      const cdiAnual = toNumber(document.getElementById("cdiAnual").value);
+      const pctCdb = toNumber(document.getElementById("pctCdb").value);
+      const pctTesouro = toNumber(document.getElementById("pctTesouro").value);
+      const pctLci = toNumber(document.getElementById("pctLci").value);
+
+      if ([valorInicial, cdiAnual, pctCdb, pctTesouro, pctLci].some((v) => isNaN(v)) || isNaN(prazo) || valorInicial <= 0 || prazo < 1 || cdiAnual < 0 || pctCdb < 0 || pctTesouro < 0 || pctLci < 0) {
+        erro.textContent = "Preencha os dados de comparacao com valores validos.";
+        document.getElementById("resultadoComp").style.display = "none";
+        return;
+      }
+
+      const irPercent = getAliquotaIR(prazo);
+      const ir = irPercent / 100;
+
+      function simular(percentualCdi, isentoIR) {
+        const taxaAnual = (cdiAnual * (percentualCdi / 100)) / 100;
+        const taxaMes = Math.pow(1 + taxaAnual, 1 / 12) - 1;
+        const bruto = valorInicial * Math.pow(1 + taxaMes, prazo);
+        if (isentoIR) return bruto;
+        const lucro = bruto - valorInicial;
+        return valorInicial + lucro * (1 - ir);
+      }
+
+      const cdb = simular(pctCdb, false);
+      const tesouro = simular(pctTesouro, false);
+      const lci = simular(pctLci, true);
+
+      document.getElementById("cdbOut").textContent = formatarReal(cdb);
+      document.getElementById("tesouroOut").textContent = formatarReal(tesouro);
+      document.getElementById("lciOut").textContent = formatarReal(lci);
+      document.getElementById("irOut").textContent = irPercent.toString().replace(".", ",") + "%";
+
+      const ranking = [
+        { nome: "CDB", valor: cdb },
+        { nome: "Tesouro", valor: tesouro },
+        { nome: "LCI", valor: lci }
+      ].sort((a, b) => b.valor - a.valor);
+
+      document.getElementById("winnerComp").textContent = "Melhor resultado estimado: " + ranking[0].nome + " (" + formatarReal(ranking[0].valor) + ")";
+      document.getElementById("resultadoComp").style.display = "block";
+    });
+
+    document.getElementById("btnImprimirFin").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const valorBem = document.getElementById("valorBem").value;
+      const entrada = document.getElementById("entrada").value;
+      const taxa = document.getElementById("taxaMesFin").value;
+      const prazo = document.getElementById("prazoFin").value;
+
+      doc.setFontSize(16);
+      doc.text("Financiamento - Simulacao", 20, 20);
+      doc.setFontSize(11);
+      doc.text("Valor do bem: R$ " + (valorBem || "-"), 20, 32);
+      doc.text("Entrada: R$ " + (entrada || "-"), 20, 40);
+      doc.text("Taxa ao mes: " + (taxa || "-") + "%", 20, 48);
+      doc.text("Prazo: " + (prazo || "-") + " meses", 20, 56);
+
+      if (document.getElementById("resultadoFin").style.display !== "none") {
+        doc.text("Valor financiado: " + document.getElementById("valorFinanciadoOut").textContent, 20, 70);
+        doc.text("Parcela estimada: " + document.getElementById("parcelaFinOut").textContent, 20, 78);
+        doc.text("Total pago: " + document.getElementById("totalPagoFinOut").textContent, 20, 86);
+        doc.text("Juros totais: " + document.getElementById("jurosFinOut").textContent, 20, 94);
+      } else {
+        doc.text("Calcule o financiamento para incluir os resultados no PDF.", 20, 70);
+      }
+
+      doc.setFontSize(8);
+      doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), 20, doc.internal.pageSize.height - 10);
+      doc.save("simulacao-financiamento.pdf");
+    });
+
+    document.getElementById("btnImprimirApos").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const idadeAtual = document.getElementById("idadeAtual").value;
+      const idadeAposentar = document.getElementById("idadeAposentar").value;
+      const patrimonioAtual = document.getElementById("patrimonioAtual").value;
+      const aporte = document.getElementById("aporteApos").value;
+      const taxa = document.getElementById("taxaMesApos").value;
+
+      doc.setFontSize(16);
+      doc.text("Aposentadoria - Simulacao", 20, 20);
+      doc.setFontSize(11);
+      doc.text("Idade atual: " + (idadeAtual || "-"), 20, 32);
+      doc.text("Idade para aposentar: " + (idadeAposentar || "-"), 20, 40);
+      doc.text("Patrimonio atual: R$ " + (patrimonioAtual || "0"), 20, 48);
+      doc.text("Aporte mensal: R$ " + (aporte || "-"), 20, 56);
+      doc.text("Rentabilidade ao mes: " + (taxa || "-") + "%", 20, 64);
+
+      if (document.getElementById("resultadoApos").style.display !== "none") {
+        doc.text("Tempo de acumulacao: " + document.getElementById("tempoAposOut").textContent, 20, 78);
+        doc.text("Patrimonio estimado: " + document.getElementById("patrimonioAposOut").textContent, 20, 86);
+        doc.text("Total aportado: " + document.getElementById("totalAportadoOut").textContent, 20, 94);
+        doc.text("Renda mensal (regra 4%): " + document.getElementById("renda4Out").textContent, 20, 102);
+      } else {
+        doc.text("Simule a aposentadoria para incluir os resultados no PDF.", 20, 78);
+      }
+
+      doc.setFontSize(8);
+      doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), 20, doc.internal.pageSize.height - 10);
+      doc.save("simulacao-aposentadoria.pdf");
+    });
+
+    document.getElementById("btnImprimirComp").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const valorInicial = document.getElementById("aporteInicialComp").value;
+      const prazo = document.getElementById("prazoComp").value;
+      const cdiAnual = document.getElementById("cdiAnual").value;
+      const pctCdb = document.getElementById("pctCdb").value;
+      const pctTesouro = document.getElementById("pctTesouro").value;
+      const pctLci = document.getElementById("pctLci").value;
+
+      doc.setFontSize(16);
+      doc.text("Comparador de Investimentos", 20, 20);
+      doc.setFontSize(11);
+      doc.text("Valor inicial: R$ " + (valorInicial || "-"), 20, 32);
+      doc.text("Prazo: " + (prazo || "-") + " meses", 20, 40);
+      doc.text("CDI anual estimado: " + (cdiAnual || "-") + "%", 20, 48);
+      doc.text("CDB: " + (pctCdb || "-") + "% do CDI", 20, 56);
+      doc.text("Tesouro: " + (pctTesouro || "-") + "% do CDI", 20, 64);
+      doc.text("LCI: " + (pctLci || "-") + "% do CDI", 20, 72);
+
+      if (document.getElementById("resultadoComp").style.display !== "none") {
+        doc.text("CDB (liquido): " + document.getElementById("cdbOut").textContent, 20, 86);
+        doc.text("Tesouro (liquido): " + document.getElementById("tesouroOut").textContent, 20, 94);
+        doc.text("LCI (liquido): " + document.getElementById("lciOut").textContent, 20, 102);
+        doc.text("Aliquota IR: " + document.getElementById("irOut").textContent, 20, 110);
+        doc.text(document.getElementById("winnerComp").textContent || "", 20, 118);
+      } else {
+        doc.text("Compare os investimentos para incluir os resultados no PDF.", 20, 86);
+      }
+
+      doc.setFontSize(8);
+      doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), 20, doc.internal.pageSize.height - 10);
+      doc.save("comparador-investimentos.pdf");
+    });
+
+    (function(){var c=window.ADSENSE_CONFIG;if(!c||!c.client||c.client.indexOf("PLACEHOLDER")>=0)return;var s=document.createElement("script");s.async=true;s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+c.client;s.crossOrigin="anonymous";document.head.appendChild(s);var cn=document.getElementById("ad-container");if(!cn)return;var i=document.createElement("ins");i.className="adsbygoogle";i.style.display="block";i.setAttribute("data-ad-client",c.client);i.setAttribute("data-ad-slot",c.slot);i.setAttribute("data-ad-format","auto");i.setAttribute("data-full-width-responsive","true");cn.appendChild(i);(adsbygoogle=window.adsbygoogle||[]).push({});})();
+  </script>
+</body>
+</html>
